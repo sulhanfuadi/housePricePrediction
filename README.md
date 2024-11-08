@@ -469,30 +469,6 @@ Ketiga model yang telah dilatih, yaitu **K-Nearest Neighbor (KNN)**, **Random Fo
 
 ---
 
-### **Pemilihan Model Terbaik**
-
-Dari hasil evaluasi, model **Random Forest** dipilih sebagai model terbaik karena memiliki MSE terendah pada data uji. Hal ini menunjukkan bahwa Random Forest mampu menghasilkan prediksi yang paling akurat dan konsisten dibandingkan algoritma lainnya. Selain itu, Random Forest dapat menangani kompleksitas data dan variabilitas fitur dengan baik, yang menjadikannya solusi ideal untuk proyek ini.
-
----
-
-### **Contoh Prediksi Model pada Data Uji**
-
-Untuk menguji performa model lebih lanjut, dilakukan prediksi harga pada beberapa sampel dari data uji menggunakan model Random Forest. Hasil prediksi ini dibandingkan dengan nilai sebenarnya, seperti terlihat pada **Tabel 9**.
-
-**Tabel 9**: Hasil Prediksi Harga Rumah menggunakan Model Random Forest
-
-| Sample ID | Actual Price | Predicted Price |
-| --------- | ------------ | --------------- |
-| 1023      | 220000       | 215480          |
-| 1024      | 185000       | 190120          |
-| 1025      | 305000       | 310350          |
-| 1026      | 145000       | 147800          |
-| 1027      | 270000       | 269750          |
-
-Tabel ini menunjukkan bahwa model Random Forest mampu memberikan prediksi yang mendekati nilai harga rumah yang sebenarnya, sehingga membuktikan efektivitas model dalam aplikasi nyata.
-
----
-
 ### **Kesimpulan Evaluasi**
 
 Proses evaluasi ini menunjukkan bahwa model **Random Forest** adalah pilihan terbaik untuk proyek prediksi harga rumah. Dengan nilai MSE yang rendah dan performa prediksi yang stabil, model ini memberikan solusi yang akurat dan dapat diandalkan untuk memprediksi harga rumah berdasarkan berbagai fitur properti.
