@@ -249,16 +249,61 @@ Tahap EDA ini memberikan dasar yang kuat untuk persiapan data lebih lanjut dalam
 
 ## **Data Preparation**
 
-Pada bagian ini, terdapat empat tahap persiapan data, yaitu:
-
-1. **Encoding fitur kategori**.
-2. **Reduksi dimensi dengan Principal Component Analysis (PCA)**.
-3. **Pembagian dataset dengan fungsi `train_test_split` dari library `sklearn`**.
-4. **Standarisasi**.
+Pada tahap ini, data diproses melalui beberapa langkah agar siap digunakan dalam pemodelan. Proses ini mencakup penanganan data yang tidak lengkap, penghapusan fitur yang tidak relevan, penghapusan outliers, encoding fitur kategori, reduksi dimensi dengan PCA, pembagian dataset, dan standarisasi data. Berikut adalah penjelasan terperinci mengenai setiap langkah.
 
 ---
 
-### **Encoding Fitur Kategori**
+### **1. Identifikasi Data Duplikat**
+
+Dataset diperiksa untuk memastikan tidak adanya data duplikat yang dapat mengganggu hasil analisis. Dalam kasus ini, tidak ditemukan data duplikat sehingga proses dapat dilanjutkan ke tahap berikutnya tanpa modifikasi tambahan.
+
+---
+
+### **2. Handling Missing Values**
+
+Pada dataset ini, terdapat beberapa fitur yang memiliki missing values. Langkah-langkah berikut diambil untuk menangani data yang tidak lengkap ini:
+
+- **Dropping Missing Values**: Pada beberapa fitur yang mengandung missing values, digunakan metode **dropping** untuk menghapus data yang tidak lengkap.
+- **Nilai 0 sebagai Informasi**: Pada beberapa fitur seperti `PoolArea`, nilai 0 menandakan kondisi tertentu (misalnya, properti tanpa kolam renang), bukan nilai yang hilang. Oleh karena itu, nilai 0 ini dipertahankan karena memiliki makna khusus dalam konteks properti.
+
+Setelah memisahkan nilai 0 yang bermakna, baris atau fitur dengan missing values dihapus dari dataset agar data menjadi lengkap.
+
+---
+
+### **3. Menghilangkan Outliers**
+
+Outliers adalah data yang berada jauh dari rentang umum nilai dan dapat mengganggu akurasi model. Untuk mengidentifikasi dan menghapus outliers, digunakan **Inter Quartile Range (IQR)**, yang melibatkan langkah-langkah berikut:
+
+- **Langkah 1**: Menghitung **Q1 (Kuartil Pertama)** dan **Q3 (Kuartil Ketiga)** dari data.
+- **Langkah 2**: Menghitung **IQR** sebagai selisih antara Q3 dan Q1:
+  \[
+  \text{IQR} = Q3 - Q1
+  \]
+- **Langkah 3**: Menetapkan **batas bawah** dan **batas atas**:
+  \[
+  \text{Batas Bawah} = Q1 - 1.5 \times \text{IQR}
+  \]
+  \[
+  \text{Batas Atas} = Q3 + 1.5 \times \text{IQR}
+  \]
+- **Langkah 4**: Menghapus data yang berada di luar rentang batas bawah dan batas atas.
+
+Proses ini membantu menjaga stabilitas model dengan menghapus sampel yang terlalu ekstrem.
+
+---
+
+### **4. Menghapus Fitur yang Tidak Diperlukan**
+
+Untuk meningkatkan efisiensi dan keakuratan model, beberapa fitur yang tidak relevan dihapus dari dataset:
+
+- **Kolom `Id`** dihapus karena tidak memberikan informasi penting untuk prediksi harga rumah.
+- **Fitur dengan satu nilai unik** juga dihapus karena fitur tersebut disebut fitur konstan, yang tidak memberikan variasi informasi yang bermanfaat untuk pemodelan.
+
+Penghapusan fitur-fitur ini menyederhanakan proses pelatihan model.
+
+---
+
+### **5. Encoding Fitur Kategori**
 
 Proses encoding fitur kategori menggunakan teknik **One-Hot Encoding**. Teknik ini adalah metode yang mengonversi variabel kategorikal menjadi representasi biner yang dapat digunakan dalam algoritma machine learning. Dataset ini mengandung beberapa variabel kategori seperti `MSZoning`, `Street`, dan `KitchenQual`. Proses encoding dilakukan untuk mengubah setiap kategori dalam fitur menjadi bentuk numerik agar bisa diproses oleh model.
 
@@ -276,7 +321,7 @@ _5 rows × 140 columns_
 
 ---
 
-### **Reduksi Dimensi dengan PCA**
+### **6. Reduksi Dimensi dengan PCA**
 
 Teknik **Principal Component Analysis (PCA)** digunakan untuk mereduksi dimensi data dengan cara mengekstraksi fitur yang paling informatif dan menghilangkan redundansi data. Dalam proyek ini, PCA diterapkan untuk mengatasi korelasi tinggi antar fitur numerik dan mengurangi jumlah variabel tanpa kehilangan banyak informasi. Proses ini memungkinkan model bekerja dengan lebih efisien dan mengurangi risiko overfitting.
 
@@ -294,13 +339,13 @@ _601 rows × 139 columns_
 
 ---
 
-### **Train-Test-Split**
+### **7. Train-Test-Split**
 
 Selanjutnya adalah membagi dataset menjadi **data latih (train)** dan **data uji (test)** dengan menggunakan fungsi `train_test_split` dari library `sklearn`. Pembagian dilakukan dengan proporsi 80% untuk data latih dan 20% untuk data uji. Dalam proses ini, fitur target atau label (`SalePrice`) juga dipisahkan dari fitur lainnya. Dari keseluruhan dataset, pembagian ini menghasilkan 80% data untuk pelatihan model dan 20% data untuk evaluasi model.
 
 ---
 
-### **Standarisasi**
+### **8. Standarisasi**
 
 Proses **standarisasi** diterapkan pada data numerik untuk menyelaraskan skala fitur, yang dapat membantu meningkatkan performa algoritma machine learning. Teknik yang digunakan adalah **StandardScaler** dari library `sklearn`, yang mengubah data sehingga memiliki rata-rata 0 dan standar deviasi 1. Transformasi ini memastikan bahwa semua fitur numerik berada dalam skala yang sama, yang penting untuk model seperti K-Nearest Neighbor atau algoritma berbasis gradien.
 
@@ -316,22 +361,15 @@ Standarisasi diterapkan terlebih dahulu pada data latih, dan skala yang sama dig
 
 ---
 
-### **Rangkuman Data Preparation**
+### **Kesimpulan Tahap Data Preparation**
 
-Setelah melalui tahap Data Preparation, dataset siap untuk proses pemodelan. Berikut adalah ringkasan dari setiap tahap yang dilakukan:
-
-1. **Encoding Fitur Kategori**: Mengubah variabel kategori menjadi representasi biner agar bisa digunakan oleh model.
-2. **Reduksi Dimensi (PCA)**: Mengurangi jumlah variabel menggunakan komponen utama untuk menangkap varians terbesar dalam data.
-3. **Pembagian Dataset (train_test_split)**: Memisahkan data latih dan uji dengan rasio 80:20 untuk melatih dan mengevaluasi model.
-4. **Standarisasi**: Menyetarakan skala fitur numerik agar model lebih optimal dan efisien.
-
-Langkah-langkah di atas memastikan bahwa data siap dan optimal untuk digunakan dalam pengembangan model machine learning.
+Langkah-langkah **Data Preparation** yang diuraikan di atas mencakup serangkaian proses mulai dari penanganan missing values hingga standarisasi. Setiap langkah bertujuan untuk memastikan kualitas dan konsistensi data yang akan digunakan dalam proses pemodelan, sehingga menghasilkan model yang lebih akurat dan stabil.
 
 ---
 
 ## **Modeling**
 
-Pada tahap ini, akan dikembangkan model machine learning untuk memprediksi harga rumah menggunakan tiga algoritma: **K-Nearest Neighbor (KNN)**, **Random Forest**, dan **Boosting Algorithm (AdaBoost)**. Setiap algoritma akan diuji performanya, dan dilakukan pemilihan model terbaik berdasarkan hasil evaluasi.
+Pada tahap ini, akan dikembangkan model machine learning untuk memprediksi harga rumah menggunakan tiga algoritma: **K-Nearest Neighbor (KNN)**, **Random Forest**, dan **Boosting Algorithm (AdaBoost)**. Setiap algoritma akan diuji performanya, dan dilakukan pemilihan model terbaik berdasarkan hasil evaluasi nantinya.
 
 ---
 
@@ -454,8 +492,6 @@ Sebelum menghitung nilai MSE pada data uji, fitur numerik pada data uji distanda
 
 Ketiga model yang telah dilatih, yaitu **K-Nearest Neighbor (KNN)**, **Random Forest**, dan **AdaBoost**, dievaluasi menggunakan MSE pada data latih dan data uji. Untuk menjaga skala MSE tetap dapat dibaca, nilai MSE dibagi dengan bilangan 1e6. Hasil evaluasi MSE dari ketiga model ini dapat dilihat pada Tabel berikut:
 
-**Tabel 8**: Nilai MSE dari ketiga model: KNN, Random Forest (RF), dan Boosting Algorithm
-
 | Model        | Train MSE  | Test MSE   |
 | ------------ | ---------- | ---------- |
 | **KNN**      | 451.39074  | 797.992886 |
@@ -464,16 +500,60 @@ Ketiga model yang telah dilatih, yaitu **K-Nearest Neighbor (KNN)**, **Random Fo
 
 **Analisis Hasil Evaluasi**:
 
-- Berdasarkan Tabel 8, model **Random Forest (RF)** memberikan nilai MSE paling rendah pada data uji (448.849706), menunjukkan bahwa model ini memiliki performa terbaik dibandingkan dengan model KNN dan AdaBoost dalam memprediksi harga rumah.
-- Model KNN dan Boosting menunjukkan nilai MSE yang lebih tinggi, yang menunjukkan bahwa model tersebut kurang tepat dalam menangani kompleksitas data harga rumah dalam dataset ini.
+- **K-Nearest Neighbor (KNN)** memiliki RMSE yang tinggi pada data test, yang menunjukkan bahwa model baseline ini kurang mampu menangkap pola data yang lebih kompleks.
+- **Random Forest (RF)** menghasilkan nilai RMSE terendah pada data test, yang menunjukkan model ini paling akurat dalam memprediksi harga rumah dibandingkan model lainnya.
+- **AdaBoost** memberikan performa yang lebih baik daripada KNN tetapi masih lebih tinggi dari Random Forest pada data test.
+
+Berdasarkan nilai RMSE, **Random Forest** dipilih sebagai model terbaik karena memiliki kesalahan prediksi terkecil, menunjukkan akurasi prediksi yang lebih baik dan lebih mampu menangkap pola non-linear dalam data. Hal ini sesuai dengan tujuan proyek untuk mendapatkan model dengan prediksi harga yang akurat.
+
+---
+
+### **Evaluasi Terhadap Business Understanding**
+
+Evaluasi model menunjukkan bahwa **Random Forest** berhasil memberikan solusi yang efektif untuk menjawab problem statement dan mencapai goals dari proyek ini.
+
+- **Problem Statement #1**: _Bagaimana model machine learning dapat membantu memprediksi harga rumah berdasarkan karakteristik fisik dan lokasinya?_
+
+  - Dengan nilai RMSE yang rendah, model Random Forest mampu menghasilkan prediksi yang mendekati harga sebenarnya, sehingga dapat digunakan oleh pengguna untuk memahami nilai properti berdasarkan karakteristik rumah dan lokasi.
+
+- **Problem Statement #2**: _Seberapa akurat model dapat memprediksi harga jual rumah, dan fitur apa saja yang paling berpengaruh terhadap prediksi harga?_
+
+  - Berdasarkan RMSE, model Random Forest memberikan akurasi prediksi yang tinggi. Selain itu, fitur-fitur seperti `OverallQual`, `GrLivArea`, `GarageCars`, dan `GarageArea` teridentifikasi sebagai fitur yang paling mempengaruhi harga jual, memberikan insight yang berguna bagi pemangku kepentingan.
+
+- **Problem Statement #3**: _Apakah algoritma machine learning yang lebih kompleks, seperti ensemble methods, dapat memberikan prediksi harga yang lebih akurat dibandingkan model baseline?_
+  - Hasil evaluasi menunjukkan bahwa model ensemble seperti **Random Forest** dan **AdaBoost** memberikan hasil yang lebih akurat dibandingkan model baseline KNN, membuktikan bahwa penggunaan algoritma yang lebih kompleks dapat meningkatkan performa prediksi.
+
+---
+
+### **Dampak Solusi Statement**
+
+Solusi statement yang direncanakan dalam proyek ini mencakup penggunaan beberapa algoritma untuk mencapai tujuan yang telah ditetapkan. Berdasarkan hasil evaluasi, setiap model yang digunakan—**K-Nearest Neighbor (KNN)** sebagai baseline, **Random Forest (RF)** sebagai algoritma utama, dan **AdaBoost** sebagai metode boosting—memberikan wawasan mengenai efektivitas pendekatan yang berbeda dalam memprediksi harga rumah. Dampak dari solusi statement yang direncanakan dijelaskan sebagai berikut:
+
+1. **K-Nearest Neighbor (KNN) sebagai Model Baseline**:
+
+   - **Dampak**: Sebagai model baseline yang sederhana, KNN digunakan untuk memahami bagaimana model sederhana berbasis tetangga terdekat bekerja dalam memprediksi harga rumah. KNN menunjukkan performa yang rendah dibandingkan dengan metode lain (RMSE tertinggi pada data test), mengindikasikan bahwa pendekatan berbasis tetangga terdekat kurang efektif menangkap pola yang kompleks dalam data ini. Dampak penggunaan KNN adalah sebagai pembanding dalam mengevaluasi apakah model yang lebih kompleks seperti RF dan AdaBoost dapat memberikan prediksi yang lebih baik.
+   - **Kesimpulan Dampak**: KNN membantu membuktikan bahwa metode yang lebih sederhana tidak cukup efektif untuk tujuan prediksi harga rumah yang akurat.
+
+2. **Random Forest (RF) sebagai Model Utama**:
+
+   - **Dampak**: Penggunaan Random Forest sebagai model utama dalam solusi statement menunjukkan bahwa algoritma ensemble ini berhasil menangani kompleksitas data, memberikan RMSE terendah pada data test, dan memenuhi tujuan proyek untuk menghasilkan prediksi harga yang akurat. Random Forest mampu menangkap pola non-linear dalam data dan menunjukkan performa yang lebih stabil dibandingkan dengan KNN dan AdaBoost.
+   - **Kesimpulan Dampak**: Random Forest sebagai model utama terbukti memiliki dampak yang positif, karena menghasilkan prediksi yang lebih mendekati harga aktual. Dengan demikian, model ini mampu mendukung pengambilan keputusan yang lebih informatif bagi pengguna, menjawab problem statement secara efektif, dan memenuhi tujuan utama proyek.
+
+3. **AdaBoost sebagai Metode Boosting**:
+   - **Dampak**: Meskipun AdaBoost memberikan hasil yang lebih baik dibandingkan dengan KNN, model ini masih memiliki nilai RMSE yang lebih tinggi dibandingkan dengan Random Forest. Namun, penggunaan AdaBoost sebagai metode boosting membantu dalam mengeksplorasi kemampuan model yang lebih kompleks untuk menangani kesalahan prediksi. AdaBoost memberikan insight tambahan mengenai kemampuan boosting dalam menangani variasi data dan membantu meningkatkan akurasi prediksi dengan memberi bobot lebih besar pada kesalahan prediksi sebelumnya.
+   - **Kesimpulan Dampak**: Meskipun bukan model utama, AdaBoost tetap berkontribusi dalam memberikan wawasan tentang efektivitas pendekatan boosting untuk mencapai solusi yang lebih akurat.
 
 ---
 
 ### **Kesimpulan Evaluasi**
 
-Proses evaluasi ini menunjukkan bahwa model **Random Forest** adalah pilihan terbaik untuk proyek prediksi harga rumah. Dengan nilai MSE yang rendah dan performa prediksi yang stabil, model ini memberikan solusi yang akurat dan dapat diandalkan untuk memprediksi harga rumah berdasarkan berbagai fitur properti.
+Hasil evaluasi menunjukkan bahwa proyek ini telah berhasil mencapai tujuan utama:
 
-Melalui proyek ini, didapatkan insight penting mengenai faktor-faktor yang mempengaruhi harga jual rumah, serta bagaimana proses preprocessing data dapat mempengaruhi performa model secara signifikan. Dengan demikian, model ini dapat menjadi solusi prediktif yang bermanfaat dalam industri real estate.
+1. **Akurasi Prediksi Harga**: Dengan RMSE yang rendah, model Random Forest memberikan prediksi harga rumah yang akurat, memenuhi kebutuhan bisnis untuk estimasi harga yang lebih baik dan mendukung pengambilan keputusan yang informatif.
+2. **Insight Faktor Penting**: Model ini mengidentifikasi faktor-faktor utama yang memengaruhi harga rumah, memberikan pemahaman tambahan bagi pemangku kepentingan mengenai faktor yang mempengaruhi nilai properti.
+3. **Solusi Efektif**: Penggunaan model ensemble, terutama Random Forest, memberikan solusi yang lebih akurat dibandingkan dengan model baseline KNN, sesuai dengan solution statement dan mencapai goals yang diinginkan.
+
+Dengan demikian, **Random Forest** dipilih sebagai model utama untuk masalah ini karena kemampuannya dalam memberikan prediksi yang akurat dan konsisten terhadap harga jual rumah.
 
 ---
 
